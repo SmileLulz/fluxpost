@@ -117,7 +117,7 @@ func TestCompleteTemplateDocumentsAllCategories(t *testing.T) {
 func TestCompleteTemplateContainsTwoEmbeds(t *testing.T) {
 	count := 0
 
-	for _, line := range strings.Split(completeTemplate, "\n") {
+	for line := range strings.SplitSeq(completeTemplate, "\n") {
 		if strings.TrimSpace(line) == "[[embeds]]" {
 			count++
 		}

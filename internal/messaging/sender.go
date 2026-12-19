@@ -3,7 +3,6 @@ package messaging
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"github.com/SmileLulz/fluxpost/internal/bots"
 	"github.com/SmileLulz/fluxpost/internal/fluxer"
@@ -165,33 +164,4 @@ func (s *Sender) SendWithOptions(
 	result.MessageIDSaved = true
 
 	return result, nil
-}
-
-func (s *Sender) selectBot(name string) (bots.Bot, error) {
-	name = strings.TrimSpace(name)
-
-	if name == "" {
-		bot, err := s.Bots.DefaultBot()
-		if err != nil {
-			return bots.Bot{}, fmt.Errorf("resolve default bot: %w", err)
-		}
-
-		return bot, nil
-	}
-
-	list, err := s.Bots.List()
-	if err != nil {
-		return bots.Bot{}, err
-	}
-
-	for _, bot := range list {
-		if strings.EqualFold(bot.Name, name) {
-			return bot, nil
-		}
-	}
-
-	return bots.Bot{}, fmt.Errorf(
-		"bot %q is not registered; run 'fluxpost bot' to manage bots",
-		name,
-	)
 }

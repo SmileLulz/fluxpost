@@ -753,19 +753,12 @@ func validateMedia(media EmbedMedia) error {
 		return fmt.Errorf("url is required")
 	}
 
-	if strings.HasPrefix(media.URL, "attachment://") {
-		filename := strings.TrimPrefix(
-			media.URL,
-			"attachment://",
-		)
-
+	if filename, ok := strings.CutPrefix(media.URL, "attachment://"); ok {
 		if filename == "" ||
 			strings.ContainsAny(filename, `/\?#`) ||
 			filename == "." ||
 			filename == ".." {
-			return fmt.Errorf(
-				"invalid attachment reference",
-			)
+			return fmt.Errorf("invalid attachment reference")
 		}
 	} else if err := validateURL(media.URL); err != nil {
 		return fmt.Errorf("url: %w", err)

@@ -67,8 +67,8 @@ func Resolve(root string, segments []string) (string, error) {
 		)
 	}
 
-	candidateParts := append([]string{realRoot}, cleanSegments...)
-	candidate := filepath.Join(candidateParts...)
+	candidateParts := append([]string{absoluteRoot}, cleanSegments...)
+	candidate := filepath.Clean(filepath.Join(candidateParts...))
 
 	realCandidate, err := filepath.EvalSymlinks(candidate)
 	if err != nil {
@@ -99,5 +99,5 @@ func Resolve(root string, segments []string) (string, error) {
 		return "", fmt.Errorf("template is not a regular file")
 	}
 
-	return realCandidate, nil
+	return candidate, nil
 }

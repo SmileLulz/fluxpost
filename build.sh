@@ -196,15 +196,28 @@ run_nfpm() {
     arch="$(go env GOARCH)"
 
     case "$arch" in
-        arm) arch="armv7" ;;
-        *)   ;;
+        arm)
+            arch="armv7"
+            ;;
     esac
+
+    local host_goos
+    local host_goarch
+
+    host_goos="$(go env GOHOSTOS)"
+    host_goarch="$(go env GOHOSTARCH)"
+
+    printf 'Packaging %s/%s using native tool %s/%s\n' \
+        linux "$arch" "$host_goos" "$host_goarch"
 
     mkdir -p dist
 
-    ARCH="${NFPM_ARCH:-$arch}" \
-    VERSION="$VERSION" \
-    GOTOOLCHAIN=auto \
+    env -u GOARM \
+        GOOS="$host_goos" \
+        GOARCH="$host_goarch" \
+        ARCH="${NFPM_ARCH:-$arch}" \
+        VERSION="$VERSION" \
+        GOTOOLCHAIN=auto \
         go run github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.0 pkg \
         --packager "$packager" \
         --config packaging/nfpm.yaml \
@@ -212,6 +225,7 @@ run_nfpm() {
 
     make_checksums dist
 }
+
 
 if (($# == 0)); then
     usage >&2

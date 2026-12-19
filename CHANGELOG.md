@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.9] - 2026-12-20
+
+### Fixed
+
+- Build issues
+- Some other small warnings
+
+### Removed
+
+- Unused `selectBot()` method from `internal/messaging/sender.go`
+
 ## [0.9.8] - 2026-12-20
 
 ### Added
