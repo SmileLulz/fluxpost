@@ -1,0 +1,98 @@
+# Maintainer: SmileLulz <366187949+SmileLulz-Pages@users.noreply.github.com>
+# Local PKGBUILD: builds from the current project working tree.
+
+_pkgbuild_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+_project_root="$(realpath "$_pkgbuild_dir/../..")"
+
+pkgname=fluxpost
+pkgver="$(tr -d '[:space:]' < "$_project_root/VERSION")"
+pkgrel=1
+
+pkgdesc="Lightweight CLI for publishing and editing Fluxer messages"
+url="https://github.com/SmileLulz/fluxpost"
+
+arch=('x86_64' 'aarch64' 'armv7h' 'riscv64')
+
+license=('GPL-3.0-only')
+
+depends=()
+optdepends=('gnome-keyring: Secret Service credential storage for bot tokens')
+makedepends=('go')
+
+options=(!lto !debug)
+
+source=()
+sha256sums=()
+
+prepare() {
+    local build_root="$srcdir/$pkgname"
+    local item
+
+    if [[ ! -f "$_project_root/go.mod" ]]; then
+        printf 'Error: go.mod not found in %s\n' "$_project_root" >&2
+        return 1
+    fi
+
+    if [[ ! -s "$_project_root/LICENSE" ]] ||
+       grep -q 'REPLACE THIS PLACEHOLDER' "$_project_root/LICENSE"; then
+        printf 'Error: replace LICENSE before packaging.\n' >&2
+        return 1
+    fi
+
+    rm -rf -- "$build_root"
+    mkdir -p "$build_root"
+
+    for item in VERSION go.mod go.sum cmd internal README.md LICENSE packaging/man; do
+        if [[ -e "$_project_root/$item" ]]; then
+            cp -a "$_project_root/$item" "$build_root/"
+        fi
+    done
+
+    cd "$build_root"
+
+    export GOTOOLCHAIN=local
+
+    [[ -f go.sum ]] || go mod tidy
+    go mod download
+}
+
+build() {
+    cd "$srcdir/$pkgname"
+
+    export GOTOOLCHAIN=local
+    export CGO_ENABLED=0
+
+    go build \
+        -trimpath \
+        -buildvcs=false \
+        -ldflags "-s -w -X main.version=$pkgver" \
+        -o fluxpost \
+        ./cmd/fluxpost
+}
+
+check() {
+    cd "$srcdir/$pkgname"
+
+    export GOTOOLCHAIN=local
+    export CGO_ENABLED=0
+
+    go test ./...
+}
+
+package() {
+    cd "$srcdir/$pkgname"
+
+    install -Dm755 fluxpost \
+        "$pkgdir/usr/bin/fluxpost"
+
+    if [[ -f packaging/man/fluxpost.1 ]]; then
+        install -Dm644 packaging/man/fluxpost.1 \
+            "$pkgdir/usr/share/man/man1/fluxpost.1"
+    fi
+
+    install -Dm644 LICENSE \
+        "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+    install -Dm644 README.md \
+        "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

@@ -1,0 +1,18 @@
+* text=auto eol=lf
+
+*.bat text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+
+*.zip binary
+*.gz binary
+*.zst binary

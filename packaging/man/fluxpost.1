@@ -1,0 +1,160 @@
+.TH FLUXPOST 1 "December 2026" "fluxpost 0.1.0" "User Commands"
+.SH NAME
+fluxpost \- send and edit Fluxer messages using TOML templates
+.SH SYNOPSIS
+.B fluxpost
+.RI [ -h | --help ]
+.br
+.B fluxpost
+.RI [ -v | --version ]
+.br
+.B fluxpost bot
+.br
+.B fluxpost gen
+.br
+.B fluxpost generate
+.br
+.B fluxpost send
+.RI [ --bot " name" ]
+.RI [ --force ]
+.I template-path ...
+.br
+.B fluxpost edit
+.RI [ --bot " name" ]
+.I template-path ...
+.SH DESCRIPTION
+.B Fluxpost
+is a lightweight command-line application for sending and editing messages on Fluxer.
+Messages are defined in TOML template files.
+.PP
+Fluxpost supports normal text messages, multiline content, rich embeds, hexadecimal colors, and local file attachments.
+It supports multiple bot accounts and stores their credentials through the operating system's credential manager.
+.SH COMMANDS
+.TP
+.B bot
+Open the interactive bot manager.
+Add, select, and delete configured bot accounts.
+.TP
+.B gen
+Generate the default small and complete TOML message templates in the configured templates directory.
+.TP
+.B generate
+Alias for
+.B gen .
+.TP
+.B send
+Send a new message using a TOML template.
+The channel ID is read from the template.
+A successful send automatically stores the returned message ID in the template.
+If the template already contains a message ID, Fluxpost asks for confirmation before sending another message.
+.TP
+.B edit
+Edit an existing message using the channel ID and message ID stored in the template.
+Only explicitly supplied editable properties are updated.
+.SH OPTIONS
+.TP
+.BR -h ", " --help
+Display help information.
+.TP
+.BR -v ", " --version
+Display version and build information.
+.TP
+.BI --bot " name"
+Select a configured bot instead of using the default bot.
+Available with
+.B send
+and
+.B edit .
+.TP
+.B --force
+Skip duplicate-send confirmation.
+Only available with
+.B send .
+.SH TEMPLATES
+Templates use TOML format.
+The default template directory is:
+.PP
+.RS
+.nf
+~/.local/share/fluxpost/templates
+.fi
+.RE
+.PP
+The directory can be changed through the
+.B templates_directory
+setting in the Fluxpost configuration file.
+.PP
+Nested template directories are supported.
+The
+.I .toml
+extension can be omitted when specifying a template path.
+.SH EDITING
+When editing a message, omitted properties remain unchanged.
+.PP
+An explicitly empty
+.B content
+clears message content.
+An explicitly empty
+.B embeds = []
+removes all embeds.
+An explicitly empty
+.B attachments = []
+removes all attachments.
+.PP
+When replacing attachments, include existing attachments that should be retained.
+.SH CONFIGURATION
+The configuration file is named
+.B config.toml
+and is stored in the platform-specific application configuration directory.
+.PP
+On Linux, the default path is:
+.PP
+.RS
+.nf
+~/.config/fluxpost/config.toml
+.fi
+.RE
+.SH CREDENTIAL STORAGE
+Bot tokens are stored separately from Fluxpost configuration and template files.
+.PP
+Fluxpost uses the native credential manager:
+.IP \(bu 2
+Linux: Secret Service.
+.IP \(bu 2
+Windows: Windows Credential Manager.
+.IP \(bu 2
+macOS: Keychain.
+.PP
+Android/Termux currently lacks a supported credential-storage backend.
+.SH ENVIRONMENT
+.TP
+.B XDG_CONFIG_HOME
+Overrides the Linux configuration base directory.
+.TP
+.B XDG_DATA_HOME
+Overrides the Linux application data base directory.
+.SH FILES
+.TP
+.I ~/.config/fluxpost/config.toml
+Default Linux configuration file.
+.TP
+.I ~/.local/share/fluxpost/bots.toml
+Linux bot metadata registry.
+.TP
+.I ~/.local/share/fluxpost/templates/
+Default Linux template directory.
+.SH EXIT STATUS
+.TP
+.B 0
+Successful operation.
+.TP
+.B 1
+An error occurred.
+.SH AUTHOR
+SmileLulz
+.SH LICENSE
+GNU General Public License v3.0 only.
+.SH SEE ALSO
+.UR https://github.com/SmileLulz/fluxpost
+Fluxpost source repository
+.UE

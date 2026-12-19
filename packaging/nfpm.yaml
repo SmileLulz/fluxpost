@@ -1,0 +1,27 @@
+name: fluxpost
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+maintainer: SmileLulz <366187949+SmileLulz-Pages@users.noreply.github.com>
+description: "A lightweight CLI for publishing and editing Fluxer messages from TOML templates."
+homepage: https://github.com/SmileLulz/fluxpost
+license: GPL-3.0-only
+contents:
+  - src: ./fluxpost
+    dst: /usr/bin/fluxpost
+    file_info:
+      mode: 0755
+
+  - src: ./LICENSE
+    dst: /usr/share/licenses/fluxpost/LICENSE
+    type: license
+
+  - src: ./README.md
+    dst: /usr/share/doc/fluxpost/README.md
+    file_info:
+      mode: 0644
+
+  - src: ./packaging/man/fluxpost.1
+    dst: /usr/share/man/man1/fluxpost.1
+    file_info:
+      mode: 0644

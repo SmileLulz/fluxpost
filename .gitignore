@@ -1,0 +1,48 @@
+# Binaries
+/fluxpost
+/fluxpost.exe
+*.test
+
+# Build output
+/build/
+/dist/
+/man/
+*.out
+coverage.out
+coverage.html
+
+# Go
+/vendor/
+
+# Arch package artifacts
+/packaging/arch/src/
+/packaging/arch/pkg/
+/packaging/arch/*.pkg.tar*
+/packaging/arch/*.sig
+
+# Linux packages and archives
+*.deb
+*.rpm
+*.tar.gz
+*.zip
+*.zst
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.local.yaml
+*.local.yml
+
+# Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

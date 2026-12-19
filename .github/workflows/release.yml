@@ -1,0 +1,217 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    name: Verify release version
+    runs-on: ubuntu-latest
+
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: read
+        shell: bash
+        run: |
+          version="$(tr -d '[:space:]' < VERSION)"
+          tag="${GITHUB_REF_NAME#v}"
+
+          if [[ -z "$version" ]]; then
+            echo "::error::VERSION is empty"
+            exit 1
+          fi
+
+          if [[ "$version" != "$tag" ]]; then
+            echo "::error::VERSION ($version) does not match tag ($tag)"
+            exit 1
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  binaries:
+    name: Cross-platform binaries
+    needs: version
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: Build binaries
+        run: ./build.sh cross
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: binaries
+          path: dist/*
+          if-no-files-found: error
+
+  linux-packages:
+    name: ${{ matrix.packager }} (${{ matrix.goarch }})
+    needs: version
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - packager: deb
+            goarch: amd64
+            nfpm_arch: amd64
+            goarm: ""
+
+          - packager: deb
+            goarch: arm64
+            nfpm_arch: arm64
+            goarm: ""
+
+          - packager: deb
+            goarch: arm
+            nfpm_arch: armv7
+            goarm: "7"
+
+          - packager: deb
+            goarch: riscv64
+            nfpm_arch: riscv64
+            goarm: ""
+
+          - packager: rpm
+            goarch: amd64
+            nfpm_arch: amd64
+            goarm: ""
+
+          - packager: rpm
+            goarch: arm64
+            nfpm_arch: arm64
+            goarm: ""
+
+          - packager: rpm
+            goarch: arm
+            nfpm_arch: armv7
+            goarm: "7"
+
+          - packager: rpm
+            goarch: riscv64
+            nfpm_arch: riscv64
+            goarm: ""
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: Build and package
+        env:
+          GOOS: linux
+          GOARCH: ${{ matrix.goarch }}
+          GOARM: ${{ matrix.goarm }}
+          NFPM_ARCH: ${{ matrix.nfpm_arch }}
+          VERSION: ${{ needs.version.outputs.version }}
+          GOTOOLCHAIN: auto
+        run: |
+          if grep -q 'REPLACE THIS PLACEHOLDER' LICENSE; then
+            echo 'Replace LICENSE before packaging.' >&2
+            exit 1
+          fi
+
+          ./build.sh "${{ matrix.packager }}"
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.packager }}-${{ matrix.goarch }}
+          path: dist/*.${{ matrix.packager }}
+          if-no-files-found: error
+
+  arch-package:
+    name: Arch Linux package (x86_64)
+    needs: version
+    runs-on: ubuntu-latest
+
+    container:
+      image: archlinux:latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: src
+
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm
+          pacman -S --noconfirm base-devel go git sudo
+
+      - name: Build package
+        run: |
+          useradd -m builder
+          echo 'builder ALL=(ALL) NOPASSWD: ALL' >> /etc/sudoers
+
+          chown -R builder:builder "$GITHUB_WORKSPACE/src"
+
+          su builder -c \
+            "cd '$GITHUB_WORKSPACE/src' && ./build.sh arch"
+
+      - name: Upload Arch package
+        uses: actions/upload-artifact@v7
+        with:
+          name: arch-x86_64
+          path: src/dist/*.pkg.tar.zst
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs:
+      - version
+      - binaries
+      - linux-packages
+      - arch-package
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Prepare release files
+        run: |
+          mkdir -p release
+
+          find artifacts -type f \
+            ! -name checksums.txt \
+            -exec cp {} release/ \;
+
+          cd release
+
+          sha256sum * > checksums.txt
+
+          printf '\nRelease contents:\n'
+          ls -lh
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          files: release/*
+          generate_release_notes: true
+          draft: false
+          prerelease: false
