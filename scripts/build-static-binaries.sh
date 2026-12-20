@@ -31,7 +31,6 @@ TARGETS=(
     "darwin/arm64"
     "windows/amd64"
     "windows/arm64"
-    "android/arm64"
 )
 
 mkdir -p "$OUTDIR"

@@ -39,11 +39,8 @@ Fluxpost requires an available native credential store for bot operations.
 | Linux            | Secret Service through a provider such as KWallet |
 | Windows          | Windows Credential Manager                        |
 | macOS            | Keychain                                          |
-| Android / Termux | Not currently supported for bot operations        |
 
 Linux users need a working D-Bus session and an accessible Secret Service provider.
-
-Termux is currently a build target only. Its binary can be cross-compiled, but the current credential-storage library does not provide an Android backend.
 
 ## Building
 
@@ -478,7 +475,6 @@ Useful development commands:
 | `./build.sh linux`   | Build Linux targets                   |
 | `./build.sh darwin`  | Build macOS targets                   |
 | `./build.sh windows` | Build Windows targets                 |
-| `./build.sh termux`  | Build Android/arm64 binary            |
 | `./build.sh arch`    | Build an Arch Linux package           |
 | `./build.sh deb`     | Build a Debian package                |
 | `./build.sh rpm`     | Build an RPM package                  |
@@ -491,9 +487,6 @@ The cross-compilation matrix includes:
 | Linux            | amd64, arm64, armv7, riscv64 |
 | macOS            | amd64, arm64                 |
 | Windows          | amd64, arm64                 |
-| Android / Termux | arm64 (build-only)           |
-
-Android/Termux does not currently have a supported native credential-storage backend.
 
 ## Packaging
 

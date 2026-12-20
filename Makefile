@@ -1,4 +1,4 @@
-.PHONY: help build test cross clean arch deb rpm linux darwin windows termux
+.PHONY: help build test cross clean arch deb rpm linux darwin windows
 
 help:
 	@./build.sh --help
@@ -20,9 +20,6 @@ darwin:
 
 windows:
 	@./build.sh windows
-
-termux:
-	@./build.sh termux
 
 clean:
 	@./clean.sh

@@ -32,7 +32,6 @@ Commands:
   linux    Build Linux binaries only
   darwin   Build macOS binaries only
   windows  Build Windows binaries only
-  termux   Build Android/arm64 binary
   arch     Build an Arch Linux package (requires makepkg)
   deb      Build a Debian/Ubuntu package
   rpm      Build a Fedora/RHEL package
@@ -40,7 +39,6 @@ Commands:
 Other scripts:
   ./clean.sh
   ./test.sh
-  ./test-on-termux.sh
 
 Environment:
   MAIN_PACKAGE   Go package to build (default: ./cmd/fluxpost)
@@ -153,11 +151,6 @@ run_windows() {
         "windows/arm64"
 }
 
-run_termux() {
-    build_targets "${1:-dist}" \
-        "android/arm64"
-}
-
 run_arch() {
     if [[ "$(uname -s)" != Linux ]]; then
         printf 'Error: Arch packaging is Linux-only.\n' >&2
@@ -169,7 +162,9 @@ run_arch() {
 
     mkdir -p dist
 
-    PKGDEST="$ROOT/dist" makepkg \
+    PKGDEST="$ROOT/dist" \
+    PKGEXT='.pkg.tar.zst' \
+    makepkg \
         --dir "$ROOT/packaging/arch" \
         --syncdeps \
         --cleanbuild \
@@ -262,10 +257,6 @@ case "$COMMAND" in
 
     windows)
         run_windows "${1:-dist}"
-        ;;
-
-    termux)
-        run_termux "${1:-dist}"
         ;;
 
     arch)

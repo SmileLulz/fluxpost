@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.0] - 2026-12-20
+
+### Added
+
+- Added the other Arch Linux architecture builds in the release workflow.
+
+### Changed
+
+- CI runs only when pushed with `v` tag.
+
+### Removed
+
+- Completely removed Termux/Android support. Because I don't want to build an entire keyring interface for Android.
+
 ## [0.9.9] - 2026-12-20
 
 ### Fixed
